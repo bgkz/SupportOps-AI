@@ -98,11 +98,13 @@ jobs:
             alembic -c backend/alembic.ini upgrade head </dev/null
 
           "${compose[@]}" up -d --no-deps backend worker frontend </dev/null
-          for attempt in $(seq 1 30); do
+          for attempt in $(seq 1 60); do
             if curl --fail --silent --max-time 10 \
-                --output /dev/null http://127.0.0.1:8080/ &&
+                --resolve support-ops.de:443:127.0.0.1 \
+                --output /dev/null https://support-ops.de/ &&
                curl --fail --silent --max-time 10 \
-                --output /dev/null http://127.0.0.1:8080/api/openapi.json; then
+                --resolve support-ops.de:443:127.0.0.1 \
+                --output /dev/null https://support-ops.de/api/openapi.json; then
 
               worker_id="$("${compose[@]}" ps --status running -q worker)"
 
@@ -112,7 +114,7 @@ jobs:
               fi
             fi
 
-            echo "Anwendung noch nicht bereit – Versuch $attempt/30"
+            echo "Anwendung noch nicht bereit – Versuch $attempt/60"
             sleep 5
           done
 

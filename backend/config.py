@@ -40,3 +40,6 @@ QDRANT_COLLECTION_NAME = "support_knowledge"
 
 
 GPT_MODEL = "gpt-6-luna"
+
+
+SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"

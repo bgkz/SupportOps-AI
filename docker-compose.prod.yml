@@ -10,7 +10,8 @@ services:
       REDIS_URL: redis://redis:6379/0
       DATABASE_URL: postgresql+psycopg://${DATABASE_USER}:${DATABASE_PASSWORD}@db:5432/${DATABASE_NAME}
       QDRANT_CLIENT_URL: http://qdrant:6333
-      BASE_BACKEND_URL: http://localhost:8080/api
+      BASE_BACKEND_URL: https://support-ops.de/api
+      SESSION_COOKIE_SECURE: "true"
     depends_on:
       - db
       - redis
@@ -28,7 +29,7 @@ services:
       REDIS_URL: redis://redis:6379/0
       DATABASE_URL: postgresql+psycopg://${DATABASE_USER}:${DATABASE_PASSWORD}@db:5432/${DATABASE_NAME}
       QDRANT_CLIENT_URL: http://qdrant:6333
-      BASE_BACKEND_URL: http://localhost:8080/api
+      BASE_BACKEND_URL: https://support-ops.de/api
     depends_on:
       - db
       - redis
@@ -45,10 +46,15 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
     ports:
-      - "127.0.0.1:8080:80"
+      - "80:80"
+      - "443:443"
     depends_on:
       - backend
     restart: unless-stopped
+    volumes:
+      - ./frontend/Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
 
   db:
     image: postgres:17
@@ -76,3 +82,5 @@ volumes:
   postgres_data:
   redis_data:
   qdrant_data:
+  caddy_data:
+  caddy_config:
