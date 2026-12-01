@@ -3,6 +3,7 @@ import secrets
 from fastapi import APIRouter, HTTPException, Response, status
 from fastapi.params import Depends
 
+from backend.config import SESSION_COOKIE_SECURE
 from backend.dependencies.auth import get_sessions_service
 from backend.dependencies.email_verification_tokens import (
     get_email_verification_tokens_service,
@@ -54,7 +55,7 @@ def login(
             key="session_id",
             value=session_id,
             httponly=True,
-            secure=False,
+            secure=SESSION_COOKIE_SECURE,
             samesite="lax",
             max_age=86400,
         )
