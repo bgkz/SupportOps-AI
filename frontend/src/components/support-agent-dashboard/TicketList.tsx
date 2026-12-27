@@ -1,5 +1,6 @@
 import type { Ticket } from "../../types/tickets";
 import "./TicketList.css";
+import { statusLabel } from "../../utils/ticketLabels";
 
 type TicketListProps = {
   tickets: Ticket[];
@@ -10,16 +11,17 @@ export default function TicketList({ tickets, onSelect }: TicketListProps) {
   return (
     <div className="ticket-list">
       {tickets.map((ticket) => (
-        <div
+        <button
+          type="button"
           className="ticket-card"
           key={ticket.id}
           onClick={() => onSelect(ticket)}
         >
           <p>{ticket.id}</p>
           <p>{ticket.text}</p>
-          <p>{ticket.status}</p>
+          <p>{statusLabel(ticket.status)}</p>
           <p>{ticket.created_at}</p>
-        </div>
+        </button>
       ))}
     </div>
   );

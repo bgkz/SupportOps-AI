@@ -1,81 +1,17 @@
-import type { Ticket } from "../../types/tickets";
+﻿import type { Ticket } from "../../types/tickets";
+import { reviewReason, statusLabel } from "../../utils/ticketLabels";
 
-type TicketProgressProps = {
-  ticket: Ticket;
-};
+type Props = { ticket: Ticket };
 
-export default function TicketProgress({ ticket }: TicketProgressProps) {
+export default function TicketProgress({ ticket }: Props) {
+  const processing = ticket.status === "pending" || ticket.status === "processing";
   return (
-    <div className="ticket-progress-container">
-      {(ticket.status === "pending" || ticket.status === "processing") && (
-        <>
-          <p>Ticket submitted!</p>
-          <span
-            className="step-completed"
-            role="img"
-            aria-label="Abgeschlossen"
-          >
-            ✓
-          </span>
-          <p>We’re reviewing the information and preparing a response.</p>
-          <span className="step-pending" role="img" aria-label="Noch offen" />
-        </>
-      )}
-
-      {ticket.status == "waiting_for_approval" && (
-        <>
-          <p>Ticket submitted!</p>
-          <span
-            className="step-completed"
-            role="img"
-            aria-label="Abgeschlossen"
-          >
-            ✓
-          </span>
-          <p>Reviewed information and prepared response! </p>
-          <span
-            className="step-completed"
-            role="img"
-            aria-label="Abgeschlossen"
-          >
-            ✓
-          </span>
-          <p>Waiting for approval by our support agent</p>
-          <span className="step-pending" role="img" aria-label="Noch offen" />
-        </>
-      )}
-
-      {ticket.status == "escalated" && (
-        <>
-          <p>Ticket submitted!</p>
-          <span
-            className="step-completed"
-            role="img"
-            aria-label="Abgeschlossen"
-          >
-            ✓
-          </span>
-          <p>Reviewed information and prepared response! </p>
-          <span
-            className="step-completed"
-            role="img"
-            aria-label="Abgeschlossen"
-          >
-            ✓
-          </span>
-          <p>Waiting for approval by our support agent</p>
-          <span className="step-pending" role="img" aria-label="Noch offen" />
-
-          <p>Send to 2nd Level Support (Expert)</p>
-          <span
-            className="step-completed"
-            role="img"
-            aria-label="Abgeschlossen"
-          >
-            ✓
-          </span>
-        </>
-      )}
+    <div className="ticket-progress-container" role="status" aria-live="polite">
+      <strong>{statusLabel(ticket.status)}</strong>
+      {processing ? <p>Bestellung und Wissensquellen werden geprüft. Der Status aktualisiert sich automatisch.</p>
+        : <p>{reviewReason(ticket.review_reason)}</p>}
+      {ticket.status === "waiting_for_approval" && <p>Das Supportteam prüft die Anfrage. Ein Antwortentwurf liegt nur vor, wenn passende Informationen verfügbar waren.</p>}
+      {ticket.status === "resolved" && <p>Die Freigabe wurde gespeichert. Diese Demo versendet keine Nachrichten.</p>}
     </div>
   );
 }

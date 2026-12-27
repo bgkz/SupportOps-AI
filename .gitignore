@@ -9,6 +9,9 @@
 *.p12
 *.pfx
 
+
+
+
 # Python environments and generated files
 .venv/
 venv/
@@ -35,3 +38,7 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+
+
+# Other
+SupportOps-AI_Demo-Fahrplan.pdf

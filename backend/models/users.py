@@ -15,6 +15,7 @@ class UserRole(Enum):
 
 class Users(Base):
     __tablename__ = "users"
+    demo_workspace_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True, index=True)
     id: Mapped[uuid.UUID] = mapped_column(
         primary_key=True,
         default=uuid.uuid4,

@@ -106,3 +106,26 @@
     transition: none;
   }
 }
+.demo-panel {
+  max-width: 760px;
+  margin: 1.5rem auto;
+  padding: 1.5rem;
+  background: #eef5ff;
+  color: #162a46;
+  border: 1px solid #bdd2ef;
+  border-radius: 12px;
+}
+.demo-panel button { margin: .25rem .5rem .25rem 0; }
+.demo-panel h1 { color: inherit; font-size: clamp(26px, 4vw, 38px); line-height: 1.2; }
+.demo-panel p { margin: .75rem 0; }
+.demo-panel button {
+  border: 1px solid #6685b0;
+  border-radius: 8px;
+  background: #fff;
+  color: #162a46;
+  padding: .65rem 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+.demo-panel button:focus-visible { outline: 3px solid #335c99; outline-offset: 3px; }
+button:disabled { opacity: .55; cursor: not-allowed; }

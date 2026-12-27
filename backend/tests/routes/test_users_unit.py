@@ -137,6 +137,7 @@ def test_change_email_returns_updated_user(client: TestClient) -> None:
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json() == {
+            "demo_workspace_id": None,
             "id": str(expected_user.id),
             "user_role": "customer",
             "email": email,
@@ -217,6 +218,7 @@ def test_get_user_returns_existing_user(client: TestClient) -> None:
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json() == {
+            "demo_workspace_id": None,
             "id": str(user_id),
             "user_role": "customer",
             "email": "test.user@example.com",

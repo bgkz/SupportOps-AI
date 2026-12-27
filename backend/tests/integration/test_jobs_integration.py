@@ -199,7 +199,6 @@ def test_save_ticket_approval_saves_approval(
     [
         TicketStatus.WAITING_FOR_APPROVAL,
         TicketStatus.ESCALATED,
-        TicketStatus.PROCESSING,
         TicketStatus.RESOLVED,
     ],
 )
@@ -515,7 +514,7 @@ def test_process_ticket_raises_when_ticket_not_found(
 
 
 @pytest.mark.parametrize("failure_stage", ["checkpointer", "workflow"])
-def test_process_ticket_keeps_ticket_unchanged_when_processing_fails(
+def test_process_ticket_records_failure(
     db: Session,
     process_ticket_record: Tickets,
     process_ticket_dependencies: tuple[Mock, Mock, Mock],
@@ -540,12 +539,12 @@ def test_process_ticket_keeps_ticket_unchanged_when_processing_fails(
     db.expunge_all()
     stored = db.get(Tickets, ticket_id)
     assert stored is not None
-    assert stored.status == TicketStatus.PENDING
+    assert stored.status == TicketStatus.FAILED
     assert stored.category is None
     assert stored.order_number is None
     assert stored.reply_draft is None
     assert stored.knowledge_sources is None
-    assert stored.review_reason is None
+    assert stored.review_reason == "processing_failed"
     assert stored.approved is None
 
 

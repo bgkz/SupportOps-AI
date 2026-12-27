@@ -21,6 +21,7 @@ export const ticketSchema = z.object({
     "waiting_for_approval",
     "resolved",
     "escalated",
+    "failed",
   ]),
   reply_draft: z.record(z.string(), z.unknown()).nullable(),
   knowledge_sources: z.array(z.record(z.string(), z.unknown())).nullable(),

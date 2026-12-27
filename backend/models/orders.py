@@ -19,13 +19,14 @@ class OrderStatus(Enum):
 
 class Orders(Base):
     __tablename__ = "orders"
+    __table_args__ = (sa.UniqueConstraint("user_id", "order_number", name="uq_orders_user_number"),)
     id: Mapped[uuid.UUID] = mapped_column(
         primary_key=True,
         default=uuid.uuid4,
     )
 
     order_number: Mapped[str] = mapped_column(
-        String(ORDER_NUMBER_MAX_LENGTH), unique=True, nullable=False
+        String(ORDER_NUMBER_MAX_LENGTH), nullable=False
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(

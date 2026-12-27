@@ -78,7 +78,7 @@ jobs:
           )
 
           "${compose[@]}" config --quiet </dev/null
-          "${compose[@]}" build backend worker frontend </dev/null
+          "${compose[@]}" build backend worker frontend demo-cleanup </dev/null
           umask 077
           backup_dir="$HOME/supportops-backups"
           mkdir -p "$backup_dir"
@@ -97,7 +97,7 @@ jobs:
           "${compose[@]}" run --rm --no-deps -T backend \
             alembic -c backend/alembic.ini upgrade head </dev/null
 
-          "${compose[@]}" up -d --no-deps backend worker frontend </dev/null
+          "${compose[@]}" up -d --no-deps backend worker frontend demo-cleanup </dev/null
           for attempt in $(seq 1 60); do
             if curl --fail --silent --max-time 10 \
                 --resolve support-ops.de:443:127.0.0.1 \

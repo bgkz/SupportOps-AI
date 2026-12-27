@@ -4,13 +4,14 @@ import { validateLogin } from "../utils/validation";
 import { userSchema } from "../types/user";
 import { errorSchema } from "../types/api";
 import type { User } from "../types/user";
+import { API_URL } from "../utils/api";
 
 type LoginViewProps = {
   onLogin: (user: User) => void;
 };
 
 export default function LoginView({ onLogin }: LoginViewProps) {
-  const BASE_BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+  const BASE_BACKEND_URL = API_URL;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");

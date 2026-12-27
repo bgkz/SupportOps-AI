@@ -24,6 +24,7 @@ class TicketStatus(Enum):
     WAITING_FOR_APPROVAL = "waiting_for_approval"
     RESOLVED = "resolved"
     ESCALATED = "escalated"
+    FAILED = "failed"
 
 
 class Tickets(Base):
@@ -49,6 +50,9 @@ class Tickets(Base):
         nullable=False,
     )
     order_number: Mapped[str | None] = mapped_column(
+        sa.String(ORDER_NUMBER_MAX_LENGTH), nullable=True
+    )
+    submitted_order_number: Mapped[str | None] = mapped_column(
         sa.String(ORDER_NUMBER_MAX_LENGTH), nullable=True
     )
 

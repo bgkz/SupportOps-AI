@@ -31,6 +31,7 @@ class TicketState(TypedDict):
     category: str
     confidence: float
     order_number: str | None
+    submitted_order_number: str | None
     status: str
     user_id: str
     order: dict[str, str] | None
@@ -50,7 +51,7 @@ class TicketWorkflow:
         return {
             "category": result.category.value,
             "confidence": result.confidence,
-            "order_number": result.order_number,
+            "order_number": state.get("submitted_order_number") or result.order_number,
         }
 
     def route_after_classification(self, state: TicketState) -> str:
@@ -117,7 +118,7 @@ class TicketWorkflow:
         except RuntimeError as error:
             return {
                 "status": "waiting_for_approval",
-                "review_reason": f"embedding_error {error}",
+                "review_reason": "embedding_error",
             }
 
     def search_knowledge_node(self, state: TicketState) -> dict:
@@ -156,7 +157,7 @@ class TicketWorkflow:
         except RuntimeError as error:
             return {
                 "status": "waiting_for_approval",
-                "review_reason": f"search_knowledge_error {error}",
+                "review_reason": "search_knowledge_error",
             }
 
     def generate_draft_node(self, state: TicketState) -> dict:
@@ -179,7 +180,7 @@ class TicketWorkflow:
         except (OpenAIError, ValueError) as error:
             return {
                 "status": "waiting_for_approval",
-                "review_reason": f"generate_reply_draft {error}",
+                "review_reason": "draft_generation_error",
             }
 
     def approval_node(self, state: TicketState) -> dict:
@@ -292,6 +293,7 @@ class TicketWorkflow:
                 "category": "",
                 "confidence": 0.0,
                 "order_number": None,
+                "submitted_order_number": ticket.order_number,
                 "status": "pending",
                 "order": None,
                 "review_reason": None,
