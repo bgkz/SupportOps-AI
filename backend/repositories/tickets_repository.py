@@ -1,7 +1,8 @@
 from uuid import UUID
 
 from psycopg.errors import ForeignKeyViolation, NotNullViolation, UniqueViolation
-from sqlalchemy import select
+from datetime import UTC, datetime, timedelta
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -11,7 +12,8 @@ from backend.exceptions.tickets import (
     TicketRetrievalError,
 )
 from backend.exceptions.users import UserNotFoundError
-from backend.models.tickets import Tickets
+from backend.models.tickets import Tickets, TicketStatus
+from backend.models.users import Users
 
 
 class TicketsRepository:
@@ -27,6 +29,26 @@ class TicketsRepository:
             )
         except SQLAlchemyError as error:
             raise TicketRetrievalError("Tickets could not be retrieved") from error
+
+    def get_for_workspace(self, workspace_id: UUID | None) -> list[Tickets]:
+        return list(self.db.scalars(
+            select(Tickets).join(Users, Tickets.user_id == Users.id)
+            .where(Users.demo_workspace_id == workspace_id)
+            .order_by(Tickets.created_at.desc())
+        ))
+
+    def expire_stale(self, user_id: UUID | None = None, workspace_id: UUID | None = None) -> None:
+        # RQ hard timeouts/worker restarts can bypass Python error handlers.
+        # 10 minutes exceeds the 300-second job timeout, including startup.
+        cutoff = (datetime.now(UTC) - timedelta(minutes=10)).replace(tzinfo=None)
+        self.db.execute(update(Tickets).where(
+            Tickets.user_id == user_id if user_id else Tickets.user_id.in_(
+                select(Users.id).where(Users.demo_workspace_id == workspace_id)
+            ),
+            Tickets.status.in_([TicketStatus.PENDING, TicketStatus.PROCESSING]),
+            Tickets.updated_at < cutoff,
+        ).values(status=TicketStatus.FAILED, review_reason="processing_timeout"))
+        self.db.commit()
 
     def get_by_user_id(self, user_id: UUID) -> list[Tickets]:
         try:

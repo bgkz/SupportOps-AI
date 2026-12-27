@@ -20,7 +20,13 @@ Das Portfolio-Projekt verbindet Backend-Entwicklung, Retrieval-Augmented Generat
 
 Bei fehlender Bestellnummer, unbekannter Bestellung, niedriger Klassifikationssicherheit oder fehlenden Quellen wird eine manuelle Prüfung vermerkt. Technische FAQ können ohne Bestellnummer verarbeitet werden.
 
-**Aktuelle Grenze:** Freigabe und Wiederaufnahme sind im Backend vorhanden. Die Freigabe- und Eskalationsbuttons im Support-Dashboard sind noch nicht mit der API verbunden. Ersatzlieferungen, Erstattungen und der Versand von Antwortentwürfen werden noch nicht automatisch ausgeführt.
+**Aktuelle Grenze:** Freigabe und Ablehnung sind im Support-Dashboard mit der API und der persistenten Workflow-Wiederaufnahme verbunden. Sie speichern eine menschliche Entscheidung. Ersatzlieferungen, Erstattungen und der Versand von Antwortentwürfen werden nicht automatisch ausgeführt.
+
+## Kundendemo
+
+Ein optionaler Demo-Zugang erstellt pro Besucher einen eigenen Bereich mit synthetischem Kundenkonto, Supportkonto und drei Bestellungen. Besucher können ohne Registrierung zwischen Kunden- und Supportansicht wechseln. Tickets und geöffnete Details aktualisieren sich automatisch; technische Fehler werden sichtbar angezeigt. Demo-Zugänge laufen nach einer Stunde ab und haben Nutzungslimits.
+
+Der Zugang ist standardmäßig deaktiviert (`DEMO_ENABLED=false`). Aktivierung, Migration, Bereinigung und Demo-Skript stehen in [docs/DEMO.md](docs/DEMO.md); vorbereitete manuelle Prüffälle in [docs/demo-cases.md](docs/demo-cases.md).
 
 ## Funktionen und Technologien
 
@@ -120,7 +126,7 @@ docker compose --env-file backend/.env up -d
 - Frontend: [localhost:5173](http://localhost:5173)
 - API-Dokumentation: [localhost:8000/docs](http://localhost:8000/docs)
 
-Ein Konto registrieren, die E-Mail-Adresse bestätigen und anmelden. Eine frische Datenbank enthält keine vorbereiteten Nutzer oder Bestellungen. Supportrollen und kundenspezifische Testbestellungen müssen separat angelegt werden; die öffentliche Registrierung erstellt Kundenkonten.
+Ein Konto registrieren, die E-Mail-Adresse bestätigen und anmelden oder den optionalen Demo-Zugang aktivieren. Eine frische Datenbank enthält zunächst keine Nutzer oder Bestellungen. Der Demo-Zugang legt synthetische Daten automatisch an; für reguläre Konten müssen Supportrollen und kundenspezifische Testbestellungen separat angelegt werden. Die öffentliche Registrierung erstellt Kundenkonten.
 
 Für einen ersten Entwurf ohne Bestelldaten kann eine technische FAQ verwendet werden. Bei bestellbezogenen Anliegen eine vorhandene, dem Kunden zugeordnete Bestellung verwenden. Die Bestellnummer auch im Tickettext nennen, da der Workflow sie aus dem Text extrahiert.
 
@@ -209,7 +215,7 @@ Die sieben Etappen aus [SupportOps-AI.pdf](SupportOps-AI.pdf) bleiben die Orient
 2. **Versionierte Ingestion:** Text-PDFs, Dokumentversionen, Hashes, Zugriffskontext, Importstatus und Entfernen veralteter Chunks ergänzen.
 3. **Retrieval vergleichen:** separaten Suchendpunkt, Sparse/BM25, Hybrid Search mit Reciprocal Rank Fusion und optional Reranking untersuchen.
 4. **Belegte Entwürfe evaluieren:** inhaltliche Quellenunterstützung, Rückfragen und Verhalten bei unzureichenden Informationen messen.
-5. **Tools und Freigaben ausbauen:** Oberfläche anbinden, konkrete Aktionsvorschläge speichern und berechtigte Shop-Schreibaktionen idempotent ausführen.
+5. **Tools und Freigaben ausbauen:** konkrete Aktionsvorschläge speichern und berechtigte Shop-Schreibaktionen idempotent ausführen. Die Oberfläche zum Prüfen der Entwürfe ist angebunden.
 6. **Evaluation und Fehlerexperimente:** ein geprüftes Entwicklungs- und Testset mit etwa 100 bis 150 Fällen aufbauen; F1, Recall@5, MRR, Antwortqualität, Latenzen und Kosten messen. Timeouts, Rate Limits, Prompt Injection und Wiederaufnahme nach Neustarts testen.
 7. **Portfolio und Betrieb:** Demo-Video, Evaluationsergebnisse und Regressionstest-Beispiele dokumentieren; Monitoring, externe Backups und Wiederherstellung ergänzen.
 

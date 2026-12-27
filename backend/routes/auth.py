@@ -1,10 +1,10 @@
 import secrets
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, HTTPException, Response, status
 from fastapi.params import Depends
 
 from backend.config import SESSION_COOKIE_SECURE
-from backend.dependencies.auth import get_sessions_service
+from backend.dependencies.auth import get_current_user, get_sessions_service
 from backend.dependencies.email_verification_tokens import (
     get_email_verification_tokens_service,
 )
@@ -34,6 +34,22 @@ from backend.services.sessions_service import SessionsService
 from backend.services.users_service import UsersService
 
 router = APIRouter(prefix="/auth")
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(
+    response: Response,
+    session_id: str | None = Cookie(default=None),
+    sessions_service: SessionsService = Depends(get_sessions_service),
+):
+    if session_id:
+        sessions_service.delete_session(session_id)
+    response.delete_cookie("session_id", secure=SESSION_COOKIE_SECURE, httponly=True, samesite="lax")
+
+
+@router.get("/me", response_model=UserResponse)
+def me(current_user=Depends(get_current_user)):
+    return current_user
 
 
 @router.post("/login", response_model=UserResponse, status_code=status.HTTP_200_OK)

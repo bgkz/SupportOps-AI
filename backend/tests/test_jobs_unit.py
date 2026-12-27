@@ -15,6 +15,14 @@ from backend.jobs import (
 from backend.models.tickets import TicketCategories, Tickets, TicketStatus
 
 
+@pytest.fixture(autouse=True)
+def isolate_worker_persistence():
+    import backend.jobs as jobs
+    with patch("backend.jobs.claim_ticket") as claim, patch("backend.jobs.mark_ticket_failed"):
+        claim.side_effect = lambda ticket_id: jobs.get_ticket.return_value
+        yield
+
+
 def test_get_embedding_model() -> None:
     get_embedding_model.cache_clear()
 
@@ -87,7 +95,6 @@ def test_get_ticket_returns_ticket() -> None:
     [
         TicketStatus.WAITING_FOR_APPROVAL,
         TicketStatus.ESCALATED,
-        TicketStatus.PROCESSING,
         TicketStatus.RESOLVED,
     ],
 )

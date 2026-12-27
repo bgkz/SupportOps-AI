@@ -48,5 +48,5 @@ class ReplyDraft(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     reply_text: str = Field(min_length=1)
-    source_ids: list[str] | None
-    needs_manual_review: bool | None
+    source_ids: list[str]
+    needs_manual_review: bool

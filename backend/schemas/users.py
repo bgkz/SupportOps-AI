@@ -21,6 +21,7 @@ class UserResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     email_verified_at: datetime | None = None
+    demo_workspace_id: UUID | None = None
 
 
 class ChangeEmailRequest(BaseModel):

@@ -13,7 +13,7 @@ from backend.exceptions.tickets import (
     TicketRetrievalError,
 )
 from backend.exceptions.users import UserNotFoundError
-from backend.jobs import process_ticket
+from backend.jobs import mark_ticket_failed, process_ticket
 from backend.models.users import UserRole, Users
 from backend.schemas.tickets import (
     ApproveTicketRequest,
@@ -107,7 +107,10 @@ def get_ticket(
         )
 
     try:
-        return tickets_service.get_ticket(ticket_id=ticket_id)
+        return tickets_service.get_visible_ticket(ticket_id=ticket_id, current_user=current_user)
+
+    except TicketApprovalPermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
 
     except TicketRetrievalError as error:
         raise HTTPException(
@@ -125,13 +128,21 @@ def create_ticket(
 ):
 
     try:
-        ticket = tickets_service.create_ticket(
+        if current_user.user_role is not UserRole.CUSTOMER:
+            raise HTTPException(status_code=403, detail="Only customers can create tickets.")
+        result = tickets_service.create_ticket(
             create_ticket_request, idempotency_key, current_user
         )
 
-        job.enqueue(process_ticket, ticket.id)
-
-        return ticket
+        if result.created:
+            try:
+                job.enqueue(process_ticket, result.ticket.id, job_id=str(result.ticket.id))
+            except Exception:
+                # Ticket was committed before enqueue; expose the failure rather
+                # than leaving the user waiting forever or duplicating the job.
+                mark_ticket_failed(result.ticket.id, "queue_unavailable")
+                raise HTTPException(status_code=503, detail="Verarbeitung derzeit nicht verfügbar. Das Ticket wurde als fehlgeschlagen gespeichert.")
+        return result.ticket
 
     except IdempotencyConflictError as error:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error))
@@ -156,7 +167,7 @@ def get_tickets(
                 detail="Access denied",
             )
 
-        return tickets_service.get_all_tickets()
+        return tickets_service.get_all_tickets(current_user=current_user)
     except TicketRetrievalError as error:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(error)

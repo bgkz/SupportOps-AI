@@ -7,6 +7,7 @@ export const userSchema = z.object({
   created_at: z.iso.datetime({ offset: true, local: true }),
   updated_at: z.iso.datetime({ offset: true, local: true }),
   email_verified_at: z.iso.datetime({ offset: true, local: true }).nullable(),
+  demo_workspace_id: z.uuid().nullable().optional(),
 });
 
 export type User = z.infer<typeof userSchema>;

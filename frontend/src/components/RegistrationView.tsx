@@ -3,7 +3,7 @@ import "./RegistrationView.css";
 import { validateRegistration } from "../utils/validation";
 
 export default function RegistrationView() {
-  const BASE_BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+  const BASE_BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "/api";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordRepeat, setPasswordRepeat] = useState("");

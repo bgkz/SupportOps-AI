@@ -43,3 +43,11 @@ GPT_MODEL = "gpt-6-luna"
 
 
 SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"
+
+# Public demo access is opt-in. Limits also apply when cookies are cleared.
+DEMO_ENABLED = os.getenv("DEMO_ENABLED", "false").lower() == "true"
+DEMO_TTL_SECONDS = 3600
+DEMO_TICKET_LIMIT = 10
+DEMO_STARTS_PER_HOUR = 5
+DEMO_GLOBAL_STARTS_PER_HOUR = 100
+DEMO_GLOBAL_TICKETS_PER_HOUR = 200
